@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | Mining Bank</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <style>
+    body { margin:0; font-family: 'Poppins', sans-serif; background:#f5f7fa; }
+    .split { display:flex; min-height:100vh; }
+    .left { flex:1; background: linear-gradient(135deg, #1a2e46, #2c4d6e); color:white; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:50px; }
+    .left h1 { font-size: 50px; margin-bottom:20px; }
+    .left p { font-size:18px; max-width:400px; line-height:1.6; opacity:0.9; }
+    .right { flex:1; display:flex; justify-content:center; align-items:center; background:#fff; }
+    .form-container { width:100%; max-width:400px; padding:40px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1); }
+    .form-container h2 { text-align:center; margin-bottom:30px; color:#1a2e46; }
+    .form-control { border-radius:8px; padding:12px; margin-bottom:15px; }
+    .form-control:focus { box-shadow:none; border-color:#1a2e46; }
+    button { width:100%; padding:12px; font-weight:bold; background:#1a2e46; color:white; border:none; border-radius:8px; transition:0.3s; }
+    button:hover { background: gold; color:#1a2e46; }
+    .extra { text-align:center; margin-top:15px; font-size:14px; }
+    .extra a { color:#1a2e46; text-decoration:none; font-weight:bold; }
+    .extra a:hover { text-decoration:underline; }
+
+    @media(max-width:900px){ .split { flex-direction:column; } .left { padding:30px; height:35vh; } .left h1{font-size:28px;} .left p{font-size:15px;} .right{height:65vh;} }
+    @media(max-width:600px){ .left{height:auto;padding:20px;} .form-container{padding:20px;} .left h1{font-size:22px;} .left p{font-size:14px;} }
+  </style>
+</head>
+<body>
+  <div class="split">
+    <div class="left">
+      <h1><i class="fa-solid fa-coins"></i> Mining Bank</h1>
+      <p>Securely create your account to start mining coins, earning rewards, and growing your balance safely. Your crypto journey starts here! ⚡</p>
+    </div>
+    <div class="right">
+      <div class="form-container">
+        <h2>Create Account</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <form method="POST" action="{{ url_for('register_page') }}">
+          <input type="text" name="username" placeholder="Username" class="form-control" required>
+          <input type="email" name="email" placeholder="Email" class="form-control" required>
+          <input type="password" name="password" placeholder="Password" class="form-control" required>
+          <input type="text" name="account_number" placeholder="Account Number (Optional)" class="form-control">
+          <button type="submit">Register</button>
+        </form>
+        <div class="extra">
+          Already have an account? <a href="{{ url_for('login_page') }}">Login here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

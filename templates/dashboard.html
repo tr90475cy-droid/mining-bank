@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard | Mining Bank</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#1f2836;min-height:100vh;display:flex;flex-direction:column;}
+.navbar{background:#1a2e46;color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:100;}
+.navbar h1{font-size:22px;font-weight:bold;}
+.nav-links{display:flex;gap:20px;transition:all 0.3s ease;}
+.nav-links a{color:white;text-decoration:none;font-weight:500;}
+.nav-links a:hover{color:gold;}
+.hamburger{display:none;flex-direction:column;cursor:pointer;}
+.hamburger span{background:white;height:3px;width:25px;margin:4px;border-radius:2px;transition:0.3s;}
+@media(max-width:768px){
+  .nav-links{display:none;flex-direction:column;background:#1a2e46;position:absolute;top:60px;right:0;width:200px;padding:15px;border-radius:0 0 8px 8px;}
+  .nav-links.active{display:flex;}
+  .hamburger{display:flex;}
+}
+.container{max-width:900px;margin:40px auto;background:white;padding:30px;border-radius:16px;box-shadow:0 6px 15px rgba(0,0,0,0.15);text-align:center;position:relative;}
+h2{font-size:28px;margin-bottom:20px;color:#1a2e46;}
+.stats{display:flex;justify-content:space-around;flex-wrap:wrap;margin-bottom:20px;}
+.card{background:#f1f5f9;padding:20px;border-radius:12px;min-width:150px;margin:10px;box-shadow:0 3px 6px rgba(0,0,0,0.1);}
+.card p{margin:5px 0;}
+#balance{font-size:24px;font-weight:bold;color:#27ae60;}
+.mine-btn{width:160px;height:160px;border-radius:50%;border:none;background:gold;color:black;font-size:18px;font-weight:bold;cursor:pointer;margin:30px auto;display:block;box-shadow:0 6px 10px rgba(0,0,0,0.3);transition:transform 0.1s ease-in-out;position:relative;z-index:5;}
+.mine-btn:active{transform:scale(0.9);}
+.coin{position:absolute;font-size:24px;animation:flyCoin 1s forwards;pointer-events:none;z-index:10;}
+@keyframes flyCoin{
+  0%{transform:translateY(0) scale(1);opacity:1;}
+ 50%{transform:translateY(-80px) scale(1.2);opacity:0.8;}
+100%{transform:translate(200px,-200px) scale(0.5);opacity:0;}
+}
+.nav-buttons{margin-top:20px;}
+.nav-buttons button{padding:12px;margin:10px;border:none;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;background:#1a2e46;color:white;transition:0.2s;}
+.nav-buttons button:hover{background:#2c4d6e;}
+#message{margin-top:15px;font-weight:bold;color:#1a2e46;}
+#premiumCountdown{margin-top:10px;font-weight:bold;color:#e67e22;}
+.ad-section{margin-top:25px;padding:15px;border:1px solid #eee;border-radius:10px;background:#fafafa;}
+.ad-section h3{color:#1a2e46;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <h1>🏦 Mining Bank</h1>
+  <div class="nav-links" id="navLinks">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('withdraw_page') }}">Withdraw</a>
+    <a href="{{ url_for('premium_page') }}">Premium</a>
+    <a href="{{ url_for('ads_page') }}">Watch Ads</a>
+    <a href="{{ url_for('logout_page') }}">Logout</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</div>
+
+<div class="container">
+  <h2>Welcome, <span id="username">{{ user.username }}</span></h2>
+  <div class="stats">
+    <div class="card">
+      <p><b>Balance</b></p>
+      <p id="balance">₦{{ user.cash_balance }}</p>
+    </div>
+    <div class="card">
+      <p><b>Account Type</b></p>
+      <p id="account_type">{{ user.account_type }}</p>
+    </div>
+    <div class="card">
+      <p><b>Coins</b></p>
+      <p id="coins">{{ user.coin_balance }}</p>
+    </div>
+  </div>
+
+  <button class="mine-btn" id="mineBtn">⛏️ MINE</button>
+  <p id="message">Click to mine coins!</p>
+  <p id="premiumCountdown"></p>
+
+  <!-- Ad Section -->
+  <div class="ad-section">
+    <h3>Sponsored</h3>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-xxxxxxxxxxxx"
+         crossorigin="anonymous"></script>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-xxxxxxxxxxxx"
+         data-ad-slot="1234567890"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+<div class="nav-links" id="navLinks">
+  <a href="{{ url_for('dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('ads_page') }}">Watch Ads</a>
+  <a href="{{ url_for('premium_page') }}">Premium</a>
+  <a href="{{ url_for('withdraw_page') }}">Withdraw</a>
+</div>
+</div>
+
+<script>
+// Navbar toggle
+function toggleMenu(){document.getElementById("navLinks").classList.toggle("active");}
+
+// Premium countdown (server value injected)
+let premiumRemaining = {{         remaining_premium|default(0) }};
+function updatePremiumCountdown(){
+  const el = document.getElementById("premiumCountdown");
+  if(premiumRemaining > 0){
+    const days = Math.floor(premiumRemaining/(60*60*24));
+    const hours = Math.floor((premiumRemaining%(60*60*24))/(60*60));
+    const minutes = Math.floor((premiumRemaining%(60*60))/60);
+    const seconds = premiumRemaining%60;
+    el.innerText = `⭐ Premium expires in ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    premiumRemaining--;
+  } else {
+    el.innerText = "⚠️ Premium expired";
+  }
+}
+setInterval(updatePremiumCountdown, 1000);
+
+// Flying coin animation
+function createFlyingCoin(){
+  const coin=document.createElement("div");
+  coin.classList.add("coin");
+  coin.innerText="🪙";
+  coin.style.left="50%";
+  coin.style.top="60%";
+  document.querySelector(".container").appendChild(coin);
+  setTimeout(()=>coin.remove(),1000);
+}
+
+// Mining button logic with backend API
+const mineBtn = document.getElementById("mineBtn");
+const message = document.getElementById("message");
+
+mineBtn.addEventListener("click", async () => {
+  createFlyingCoin();
+  try {
+    const res = await fetch("{{ url_for('api_mine') }}", {method:"POST"});
+    const data = await res.json();
+    if(data.ok){
+      document.getElementById("coins").innerText = data.coin_balance;
+      document.getElementById("balance").innerText = `₦${data.cash_balance}`;
+      message.innerText = `✅ You mined ${data.mined} coins! (+₦${data.cash_added})`;
+    }
+  } catch(err){
+    message.innerText = "⚠️ Mining failed. Check connection.";
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light p-4">
+
+  <div class="container">
+    <h1 class="mb-4">Admin Dashboard</h1>
+
+    <!-- Filters -->
+    <form method="get" class="row g-2 mb-4">
+      <div class="col-md-3">
+        <select name="type" class="form-select">
+          <option value="">All Types</option>
+          <option value="watch_ad" {% if current_filter=="watch_ad" %}selected{% endif %}>Ads Watched</option>
+          <option value="coin_to_cash" {% if current_filter=="coin_to_cash" %}selected{% endif %}>Coin → Cash</option>
+          <option value="withdraw_approved" {% if current_filter=="withdraw_approved" %}selected{% endif %}>Withdraw Approved</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="sort" class="form-select">
+          <option value="desc" {% if current_sort=="desc" %}selected{% endif %}>Newest First</option>
+          <option value="asc" {% if current_sort=="asc" %}selected{% endif %}>Oldest First</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <input type="text" name="search" class="form-control" placeholder="Search user..." value="{{ current_search or '' }}">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100">Filter</button>
+      </div>
+    </form>
+
+    <!-- Transactions -->
+    <h3>Transactions</h3>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Note</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+        <tr>
+          <td>{{ tx.id }}</td>
+          <td>{{ tx.user.username }} ({{ tx.user.email }})</td>
+          <td>{{ tx.type }}</td>
+          <td>₦{{ tx.amount }}</td>
+          <td>{{ tx.note }}</td>
+          <td>{{ tx.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Withdraw Requests -->
+    <h3 class="mt-5">Withdraw Requests</h3>
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Account</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in withdraws %}
+        <tr>
+          <td>{{ w.id }}</td>
+          <td>{{ w.user.username }} ({{ w.user.email }})</td>
+          <td>{{ w.account_number }}</td>
+          <td>₦{{ w.amount }}</td>
+          <td>{{ w.status }}</td>
+          <td>
+            {% if w.status == "Pending" %}
+              <form method="post" action="{{ url_for('admin_approve', req_id=w.id) }}" style="display:inline;">
+                <button class="btn btn-success btn-sm">Approve</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_decline', req_id=w.id) }}" style="display:inline;">
+                <button class="btn btn-danger btn-sm">Decline</button>
+              </form>
+            {% else %}
+              <span class="badge bg-secondary">{{ w.status }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Users -->
+    <h3 class="mt-5">Users</h3>
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Balance</th>
+          <th>Account Type</th>
+          <th>Verified</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td>₦{{ u.cash_balance }}</td>
+          <td>{{ u.account_type }}</td>
+          <td>{{ "✅" if u.is_verified else "❌" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>

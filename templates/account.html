@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Normal Account | Mining Bank</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f4f6f9;
+      color: #333;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      background: #1a2e46;
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .nav-links a:hover {
+      color: gold;
+    }
+
+    /* ===== HAMBURGER ===== */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .hamburger span {
+      background: white;
+      height: 3px;
+      width: 25px;
+      margin: 4px;
+      border-radius: 2px;
+      transition: 0.3s;
+    }
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        background: #1a2e46;
+        position: absolute;
+        top: 60px;
+        right: 0;
+        width: 200px;
+        padding: 15px;
+        border-radius: 0 0 8px 8px;
+      }
+      .nav-links.active {
+        display: flex;
+      }
+      .hamburger {
+        display: flex;
+      }
+    }
+
+    /* ===== CONTENT ===== */
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .account-header {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+    .account-header h2 {
+      margin: 0;
+      font-size: 26px;
+    }
+    .balance-card {
+      background: linear-gradient(135deg, #27ae60, #219150);
+      color: white;
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .balance-card h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .balance-card p {
+      font-size: 36px;
+      font-weight: bold;
+      margin: 10px 0 0;
+    }
+    .transactions {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    .transactions h3 {
+      margin-top: 0;
+      margin-bottom: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    tr:hover {
+      background: #f1f5f9;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <h1>🏦 Mining Bank</h1>
+    <div class="nav-links" id="navLinks">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('ads_page') }}">Watch Ads</a>
+      <a href="{{ url_for('withdraw_page') }}">Withdraw</a>
+    </div>
+    <div class="hamburger" onclick="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Account Info -->
+    <div class="account-header">
+      <h2>Normal Account</h2>
+      <p>Account Holder: <b>{{ user.username }}</b></p>
+      <p>Account Type: <span style="color: #27ae60;">{{ user.account_type }}</span></p>
+    </div>
+
+    <!-- Balance -->
+    <div class="balance-card">
+      <h3>Available Balance</h3>
+      <p>₦{{ "{:,.2f}".format(user.balance) }}</p>
+    </div>
+
+    <!-- Transactions -->
+    <div class="transactions">
+      <h3>Recent Transactions</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Activity</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+            <tr>
+              <td>{{ tx.date.strftime("%Y-%m-%d") }}</td>
+              <td>{{ tx.activity }}</td>
+              <td>₦{{ "{:,.2f}".format(tx.amount) }}</td>
+              <td>{{ tx.status }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4">No transactions yet</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    function toggleMenu() {
+      document.getElementById("navLinks").classList.toggle("active");
+    }
+  </script>
+</body>
+</html>
